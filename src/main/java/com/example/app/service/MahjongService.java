@@ -62,7 +62,8 @@ public class MahjongService {
 		}
 
 		// 最初のツモ
-		wall.get(26).setStatus("HAND_P1");
+		// wall.get(26).setStatus("HAND_P1");
+		wall.get(26).setStatus("TSUMO_P1"); // 最初のツモは「ツモ牌」として扱う
 
 		for (int k = 0; k < wall.size(); k++) {
 			wall.get(k).setSortOrder(k);
@@ -81,9 +82,13 @@ public class MahjongService {
 
 		// 3. 次の人がツモる
 		GameTile nextTile = gameMapper.selectNextTile(gameId);
+
+		//if (nextTile != null) {
+		// ここは既存のupdateTileStatus（引数3つ）でOK
+		// gameMapper.updateTileStatus(nextTile.getId(), "HAND_" + nextP, null);
+		// }
 		if (nextTile != null) {
-			// ここは既存のupdateTileStatus（引数3つ）でOK
-			gameMapper.updateTileStatus(nextTile.getId(), "HAND_" + nextP, null);
+			gameMapper.updateTileStatus(nextTile.getId(), "TSUMO_" + nextP, null); // TSUMO_P1 または TSUMO_P2 にする
 		}
 	}
 
