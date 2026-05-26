@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>麻雀アプリ</title>
+	<style>
+	    .tile-button {
+	        width: 70px;
+	        height: 60px;
+	        font-size: 1.2rem;
+	        font-weight: bold;
+	        background: #fff;
+	        border: 2px solid #333;
+	        border-radius: 4px;
+	        margin-right: 2px;
+	        display: inline-flex;
+	        align-items: center;
+	        justify-content: center;
+	    }
+	    .tile-button:hover {
+	        background: #ffffcc;
+	    }
+	</style>
+</head>
+<body>
+	<!-- 画面の一番上に追加してみてください -->
+	<form th:action="@{/game/setup}" method="post">
+	    <button type="submit" style="background: #ffcccc;">対局開始（DB初期化）</button>
+	</form>
+	<hr>
+	<div class="game-board">
+	<!-- プレイヤー1のエリア -->
+	<div class="player-section" th:classappend="${turn == 'P1'} ? 'active-turn'">
+	    <h3>プレイヤー1 (あなた)</h3>
+		<div class="player-area">
+		        <div class="discard-river">
+		            <span th:each="tile : ${discardsP1}" class="tile-text" th:text="${tile.getDisplayName()}"></span>
+		        </div>
+	    <div class="hand">
+	        <form th:each="tile : ${handP1}" th:action="@{/game/discard}" method="post" style="display: inline;">
+	            <input type="hidden" name="tileId" th:value="${tile.id}" />
+	            <input type="hidden" name="player" value="P1" />
+	            <!-- P1の番の時だけボタンを押せるようにする -->
+	            <button type="submit" class="tile-button" th:disabled="${turn != 'P1'}">
+	                <span th:text="${tile.getDisplayName()}"></span>
+	            </button>
+	        </form>
+	    </div>
+		</div>
+	</div>
+
+	<hr>
+
+	<!-- プレイヤー2のエリア（対面） -->
+	<div class="player-section" th:classappend="${turn == 'P2'} ? 'active-turn'">
+	    <h3>プレイヤー2 (対面)</h3>
+		<div class="player-area">
+		        <h3>プレイヤー2の河</h3>
+		        <div class="discard-river">
+		            <span th:each="tile : ${discardsP2}" class="tile-text" th:text="${tile.getDisplayName()}"></span>
+		        </div>
+	    <div class="hand">
+	        <form th:each="tile : ${handP2}" th:action="@{/game/discard}" method="post" style="display: inline;">
+	            <input type="hidden" name="tileId" th:value="${tile.id}" />
+	            <input type="hidden" name="player" value="P2" />
+	            <button type="submit" class="tile-button" th:disabled="${turn != 'P2'}">
+	                <span th:text="${tile.getDisplayName()}"></span>
+	            </button>
+	        </form>
+	    </div>
+		</div>
+	</div>
+</div>
+	<style>
+	    .active-turn { border: 2px solid orange; background-color: #fff9e6; }
+	    button:disabled { cursor: not-allowed; opacity: 0.6; background: #ccc; }
+	</style>
+
+	<style>
+	    .tile-button {
+	        cursor: pointer;
+	        padding: 15px 10px;
+	        margin: 2px;
+	        background: #f0f0f0;
+	        border: 2px solid #666;
+	        border-radius: 5px;
+	    }
+	    .tile-button:hover { background: #e0e0ff; }
+	    .discarded { font-size: 0.8em; color: #999; }
+		
+		.discard-river {
+		        min-height: 80px;
+		        padding: 10px;
+		        background-color: #2d5a27; /* 麻雀卓のような緑色 */
+		        color: white;
+		        border-radius: 5px;
+		        display: flex;
+		        flex-wrap: wrap;
+		        gap: 5px;
+		        margin-bottom: 10px;
+		    }
+		    .tile-text {
+		        background: white;
+		        color: black;
+		        padding: 2px 5px;
+		        border: 1px solid #333;
+		        border-radius: 2px;
+		        font-weight: bold;
+		    }
+	</style>
+</body>
+</html>

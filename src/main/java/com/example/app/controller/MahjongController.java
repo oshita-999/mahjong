@@ -1,0 +1,51 @@
+package com.example.app.controller;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+
+import com.example.app.mapper.GameMapper;
+import com.example.app.service.MahjongService;
+
+@Controller
+public class MahjongController {
+	@Autowired
+	private MahjongService mahjongService;
+	@Autowired
+	private GameMapper gameMapper;
+
+	@PostMapping("/game/discard")
+	public String discard(@RequestParam("tileId") int tileId, @RequestParam("player") String player) {
+		int gameId = 1;
+		// プレイヤー情報を含めてサービスを呼び出す
+		mahjongService.discardAndNextTurn(gameId, tileId, player);
+		return "redirect:/game";
+	}
+
+	@PostMapping("/game/setup")
+	public String setup() {
+		int gameId = 1;
+		// 以前作成した、136枚を生成してDBに保存するメソッドを呼び出す
+		mahjongService.startGame(gameId);
+		return "redirect:/game";
+	}
+
+	@GetMapping("/game")
+	public String showGame(Model model) {
+		int gameId = 1;
+		String turn = gameMapper.selectCurrentTurn(gameId);
+
+		model.addAttribute("turn", turn);
+		model.addAttribute("handP1", gameMapper.selectPlayerHand(gameId, "HAND_P1"));
+		model.addAttribute("handP2", gameMapper.selectPlayerHand(gameId, "HAND_P2"));
+
+		// 捨て牌をプレイヤーごとに分けて渡す
+		model.addAttribute("discardsP1", gameMapper.selectDiscardsByPlayer(gameId, "P1"));
+		model.addAttribute("discardsP2", gameMapper.selectDiscardsByPlayer(gameId, "P2"));
+
+		return "game_screen";
+	}
+}
